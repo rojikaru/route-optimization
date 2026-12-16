@@ -109,11 +109,11 @@ def passages(rt, day, links):
     return data.merge(links, on=["trip_id", "stop_seq"], validate="m:1").assign(day=day)
 
 
-def _daytime(links):
+def _daytime(links, hours: tuple[int, int] = (7, 20)):
     departure = links.dep + links.plan
     cols = ["trip_id", "stop_seq", "u", "v", "mode", "plan"]
     return links.loc[
-        departure.between(7 * 3600, 20 * 3600, inclusive="left")
+        departure.between(hours[0] * 3600, hours[1] * 3600, inclusive="left")
         & links.plan.gt(0)
         & links.u.notna()
         & links.v.notna()
@@ -123,11 +123,11 @@ def _daytime(links):
     ].astype({"u": "int32", "v": "int32"})
 
 
-def _daily_observations(rt, gtfs, days=TRAIN + TEST):
+def _daily_observations(rt, gtfs, days=TRAIN + TEST, hours: tuple[int, int] = (7, 20)):
     index, _ = stations(_read(gtfs / "2026-11-18", "stops"))
     for day in days:
         path = gtfs / f"2026-11-{day:02}"
-        table = _daytime(_links(path, index, _trips(path)))
+        table = _daytime(_links(path, index, _trips(path)), hours)
         yield passages(rt, day, table)
 
 

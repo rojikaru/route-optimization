@@ -114,3 +114,10 @@ coverage report includes unused CLI and ingestion branches. A local
 SonarQube Community Build can import `coverage.xml` and inspect smells and
 duplication on its main analysis. The project checks run independently of
 the SonarQube server.
+
+### Research follow-up
+
+- [Mandl and Mumford benchmark protocol](docs/mumford-experiment.md)
+- [Lviv graph ranker pilot](docs/gnn-pilot.md)
+- Run `uv run --no-sync python scripts/check_lviv_scenarios.py` to re-score
+  the four frozen December winners under the five alternative settings.

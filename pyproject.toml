@@ -1,7 +1,7 @@
 [project]
 name = "gtfs-optimization"
 version = "0.1.0"
-description = "Add your description here"
+description = "Lviv transit network evaluation and local route redesign with GTFS"
 readme = "README.md"
 authors = [
     { name = "Alex Horyshevskyi", email = "oleksii120@gmail.com" }
@@ -9,6 +9,14 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "pip>=26.2.1",
+    "numpy==2.5.3",
+    "pandas==3.0.5",
+    "pyarrow==25.0.1",
+    "scipy==1.18.1",
+    "pyproj==3.8.0",
+    "rasterio==1.5.1",
+    "shapely==2.1.2",
+    "osmnx==2.1.1",
 ]
 
 [project.scripts]
@@ -17,3 +25,34 @@ gtfs-optimization = "gtfs_optimization:main"
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+    "pytest-cov>=7,<8",
+    "ruff>=0.14,<1",
+    "ty>=0.0.20,<1",
+]
+notebook = [
+    "ipykernel>=7,<8",
+    "matplotlib>=3.10,<4",
+    "nbconvert>=7,<8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["gtfs_optimization"]

@@ -61,7 +61,7 @@ def ranking_figure(ranking, out):
     ax.set(
         xticks=positions, xticklabels=list(RANK.values()), ylabel="Частка пулів, %", ylim=(0, 108)
     )
-    ax.legend(frameon=False, loc="lower left")
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.01), ncols=2)
     fig.savefig(out / "ranker-choices.png", dpi=220, facecolor="white")
     plt.close(fig)
 
@@ -113,7 +113,17 @@ def sensitivity_table(sensitivity):
 def report(development, holdout, labels, ranking, sensitivity):
     total = len(development["runs"]) + len(holdout["runs"])
     fresh = sum(row["fresh_evaluations"] for row in development["runs"] + holdout["runs"])
+    attempted = sum(row["label_calls"] for row in labels["ledger"])
     counts = labels["counts"]
+    totals = ranking["results"]
+    n = counts["test_pools"]
+    graph = totals["gnn"]["overall"]
+    control = totals["mlp"]["overall"]
+    gnn_pareto = round(n * graph["first_pareto_rate"])
+    mlp_pareto = round(n * control["first_pareto_rate"])
+    gnn_feasible = round(n * graph["first_feasible_rate"])
+    mlp_feasible = round(n * control["first_feasible_rate"])
+    verdict = "виконана" if ranking["advance_to_k4"] else "не виконана"
     stress = [row for row in sensitivity["rows"] if row["case"] != "original"]
     jointly_better = sum(row["cost_cap_and_gain"] for row in stress)
     max_gain = max(row["passenger_gain_s"] for row in stress if row["passenger_gain_s"] is not None)
@@ -151,7 +161,7 @@ def report(development, holdout, labels, ranking, sensitivity):
 
 ## 2 Відбір кінцевих змін графовою мережею
 
-Оцінено 960 кандидатів у десяти окремих траєкторіях. Після усунення спільних станів між
+Оцінено {attempted} кандидатів у десяти окремих траєкторіях. Після усунення спільних станів між
 частинами залишилося {counts["train_candidates"]} навчальних, {counts["validation_candidates"]}
 валідаційних і {counts["test_candidates"]} тестових прикладів. Дві тестові траєкторії містять
 {counts["test_pools"]} набори змін. Тривалість підготовки міток становила
@@ -167,14 +177,13 @@ def report(development, holdout, labels, ranking, sensitivity):
 
 Таблиця 2 Відбір змін у 24 тестових наборах
 
-| Метод | Перша допустима, % | Перша допустима й недомінована, % | Допустима серед трьох, % | Середня втрата серед трьох, с |
+| Метод | Допустима 1-ша, % | Парето 1-ша, % | Допустима з 3, % | Втрата з 3, с |
 |---|---:|---:|---:|---:|
 {ranking_table(ranking)}
 
-Графова модель вибрала допустиму недоміновану зміну першою у 22 з 24 наборів. MLP досяг
-20 з 24. За допустимістю першої зміни GNN має 23 з 24, MLP — 24 з 24. Одна помилка виникла
-на другій тестовій траєкторії. Тому умова впровадження GNN у пошук K4 за цим пілотом
-не виконана. Для наступної перевірки потрібні нові траєкторії та порівняння за однакового
+Графова модель вибрала допустиму недоміновану зміну першою у {gnn_pareto} з {n} наборів.
+MLP досяг {mlp_pareto} з {n}. За допустимістю першої зміни GNN має {gnn_feasible} з {n},
+MLP — {mlp_feasible} з {n}. Умова впровадження GNN у пошук K4 за цим пілотом {verdict}. Для наступної перевірки потрібні нові траєкторії та порівняння за однакового
 числа точних оцінок. Середні відхилення в таблиці характеризують модельні рейтинги.
 
 ![](figures/ranker-choices.png){{width=15cm}}

@@ -6,6 +6,8 @@ from dataclasses import asdict
 from itertools import pairwise
 from pathlib import Path
 
+from review_indicators import terminal_indicators
+
 from gtfs_optimization.cli import prepare, write_json
 from gtfs_optimization.evaluate import Evaluator
 from gtfs_optimization.feed import (
@@ -114,7 +116,7 @@ def verify(root, data):
                     "scenario": asdict(checked),
                 }
             )
-    return records
+    return records, terminal_indicators(root, data, study)
 
 
 if __name__ == "__main__":
@@ -123,4 +125,6 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path("tmp"))
     args = parser.parse_args()
     results = json.loads(args.results.read_text(encoding="utf-8"))
-    write_json(args.results.with_name("verification.json"), verify(args.root, results))
+    records, indicators = verify(args.root, results)
+    write_json(args.results.with_name("indicators.json"), indicators)
+    write_json(args.results.with_name("verification.json"), records)

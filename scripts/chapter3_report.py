@@ -119,7 +119,7 @@ def sensitivity_section(checks):
 потребу в додатковій перевірці до практичної інтерпретації сценарію."""
 
 
-def chapter(data, checks=None):
+def chapter(data, checks=None, indicators=None):
     base = data["baseline"]
     att, cost = base["metrics"]["att"], base["cost"]
     error = data["validation"]["metrics"][0]
@@ -145,6 +145,21 @@ def chapter(data, checks=None):
     removed = ", ".join(names[v] for v in sorted(gone))
     search = search_section(data, att)
     sensitivity = sensitivity_section(checks)
+    supplemental = ""
+    if indicators:
+        supplemental = (
+            f"Для цього прикладу відношення оцінок потреби в парку за (2.29) становить "
+            f"{fmt(indicators['fleet_ratio'], 6)}. Медіанний інтервал маршруту збережено. "
+            f"Частка початково зв’язаного попиту між обслуговуваними станціями з оцінкою "
+            f"повної або часткової доступності за (2.30) становила "
+            f"{fmt(indicators['station_proxy_baseline_pct'], 3)} % у чинній мережі й "
+            f"{fmt(indicators['station_proxy_scenario_pct'], 3)} % після зміни. "
+            f"З міським обстеженням зіставлено {indicators['matched_platforms']} зупинок. "
+            "Для зіставлення застосовано код зупинки з перевіркою відстані до 50 м, а за "
+            "відсутності такого збігу — пошук просторового відповідника в межах 25 м. "
+            "Показник відображає оцінки станцій відправлення й прибуття. "
+            "Він не містить перевірки рухомого складу чи доступності проміжних пересадок."
+        )
     return f"""## 3.1 Архітектура та функції програмного засобу
 
 Прототип призначено для порівняння змін маршрутної мережі Львова за двома критеріями розділу 2.
@@ -322,6 +337,8 @@ def chapter(data, checks=None):
 
 Рис. 3.3 Порівняння напрямків маршруту {route.split("/")[0]} до і після кінцевої зміни
 
+{supplemental}
+
 У межах початкової зв’язності виявлено сценарій, у якому порушено гарантію для
 {reject["cells_lost"]} комірок і {reject["sites_lost"]} соціальних об’єктів. Це показує, що
 графова зв’язність між станціями сама по собі не гарантує доступу до обслуговуваної станції в
@@ -379,6 +396,11 @@ if __name__ == "__main__":
     args = cli.parse_args()
     check_path = args.results.with_name("verification.json")
     checks = json.loads(check_path.read_text(encoding="utf-8")) if check_path.is_file() else None
+    indicator_path = args.results.with_name("indicators.json")
+    indicators = (
+        json.loads(indicator_path.read_text(encoding="utf-8")) if indicator_path.is_file() else None
+    )
     args.output.write_text(
-        chapter(json.loads(args.results.read_text(encoding="utf-8")), checks), encoding="utf-8"
+        chapter(json.loads(args.results.read_text(encoding="utf-8")), checks, indicators),
+        encoding="utf-8",
     )

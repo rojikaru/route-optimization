@@ -39,7 +39,7 @@ PYTHONPATH="${MVP_PANDOC_LIB:-}" /usr/bin/python3 "$tool" \
 PYTHONPATH="${MVP_PANDOC_LIB:-}" /usr/bin/python3 "$tool" \
   "$december_stage/Розділ 3.md" "$thesis" "$december_stage/Пояснювальна записка — пропозиції.odt" \
   --propose
-cp -- "$results" "$(dirname -- "$results")/verification.json" "$december_stage/"
+cp -- "$results" "$(dirname -- "$results")/"{verification,indicators}.json "$december_stage/"
 chmod u+rw -- "$december_stage/"*.odt
 # Publish only after all renderers succeed. Keep figures with the Markdown.
 for deliverable in "$december_stage/"*; do

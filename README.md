@@ -96,7 +96,9 @@ screens new links with fewer than five November training observations.
 Run `notebooks/december.ipynb` from a kernel with the notebook dependencies
 installed. Set `DECEMBER_RESULTS` to the absolute path to `results.json`.
 The executed notebook and exported HTML can accompany the aggregate result.
-They use embedded static figures and do not load map tiles.
+They use embedded static figures and do not load map tiles. The supplementary
+indicators use scheduled headways and the stop-accessibility survey under
+`tmp/data/lviv-opendata`.
 
 ```sh
 uv run --no-sync ruff format --check src tests

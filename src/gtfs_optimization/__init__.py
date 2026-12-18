@@ -1,2 +1,7 @@
-def main() -> None:
-    print("Hello from gtfs-optimization!")
+"""Lviv GTFS optimization pilot."""
+
+
+def main():
+    from .cli import run
+
+    run()

@@ -3,3 +3,9 @@ out/
 archives*/
 bin*/
 tmp/
+
+__pycache__/
+.coverage
+.coverage.*
+coverage.xml
+.scannerwork/
